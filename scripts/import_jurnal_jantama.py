@@ -26,7 +26,7 @@ from pathlib import Path
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
 SUP = str.maketrans("0123456789", "⁰¹²³⁴⁵⁶⁷⁸⁹")
 CHAPTER_MARK = re.compile(r"^(PROLOG|EPISODE \d+|LAMPIRAN)$")
-KINDS = {"tr", "pg", "news", "lead", "date", "formula", "term", "defn", "ref", "quote"}
+KINDS = {"tr", "pg", "news", "lead", "date", "formula", "term", "defn", "ref", "quote", "center"}
 DATA = Path(__file__).resolve().parent.parent / "src" / "data" / "writer-content.json"
 
 NOVELS = {
@@ -383,6 +383,43 @@ def convert_clean_hand_md(path):
     return chapters
 
 
+def convert_clean_hand_publisher(path):
+    """The Clean Hand from the publisher-format manuscript: bold centred PROLOG / BAB X / EPILOG, then the name, then the dateline."""
+    doc, _, _ = load(path)
+    chapters, current, marker, stage = [], None, None, 0
+    for el in list(doc.find(W + "body")):
+        if el.tag != W + "p":
+            continue
+        plain = clean(text_of(el))
+        if not plain:
+            continue
+        jc = el.find(f"{W}pPr/{W}jc")
+        centred = jc is not None and jc.get(W + "val") == "center"
+        bold = any(on(r.find(W + "rPr"), "b") for r in el.iter(W + "r"))
+        if centred and bold and re.fullmatch(r"PROLOG|BAB [A-Z]+|EPILOG", plain):
+            marker, stage = plain, 1
+            continue
+        if marker and stage == 1:  # the chapter's name
+            current = {"label": marker.title(), "name": plain, "blocks": []}
+            chapters.append(current)
+            marker, stage = None, 2
+            continue
+        if current is None:
+            continue  # cover, epigraph and note ahead of the prologue
+        if stage == 2 and centred:  # the dateline, "Jakarta, Oktober 2025"
+            current["blocks"].append("::date:: " + curly(re.sub(r", ", " · ", plain, count=1) if "," in plain else plain))
+            stage = 3
+            continue
+        stage = 3
+        if centred and re.fullmatch(r"[* ]+", plain):
+            current["blocks"].append("* * *")
+        elif plain == "TAMAT":
+            current["blocks"].append("::center:: TAMAT")
+        else:
+            current["blocks"].append(curly(clean(markup(el))))
+    return chapters
+
+
 # ---------------------------------------------------------------- the site's data
 
 
@@ -487,11 +524,18 @@ def main(folder):
             check(c["content"], f"series {n}, {c['title']}")
         print(f"Seri {n}: {len(chapters)} bagian, {words} kata, {item['readTime']}; berubah: {len(changed)} ({', '.join(changed[:4])}{'...' if len(changed) > 4 else ''})")
 
+    hand_pub = next(iter(folder.glob("NASKAH - The Clean Hand*.docx")), None)
     hand_md = folder / "THE CLEAN HAND - naskah lengkap.md"
     hand = folder / "THE CLEAN HAND -remastered.docx"
-    if hand_md.exists() or (hand.exists() and zipfile.is_zipfile(hand)):
-        chapters = to_chapters(convert_clean_hand_md(hand_md) if hand_md.exists() else convert_clean_hand(hand))
+    if hand_pub or hand_md.exists() or (hand.exists() and zipfile.is_zipfile(hand)):
         item = by_id["novel-the-clean-hand"]
+        if hand_pub:
+            chapters = to_chapters(convert_clean_hand_publisher(hand_pub))
+            # the publisher manuscript has no appendices: keep the ones already on the site
+            for c in [c for c in item["chapters"] if c["title"].startswith("Lampiran")]:
+                chapters.append({**c, "chapterNumber": len(chapters) + 1})
+        else:
+            chapters = to_chapters(convert_clean_hand_md(hand_md) if hand_md.exists() else convert_clean_hand(hand))
         old = {c["title"]: c["content"] for c in item.get("chapters", [])}
         words = sum(c["wordCount"] for c in chapters)
         item["chapters"] = chapters
