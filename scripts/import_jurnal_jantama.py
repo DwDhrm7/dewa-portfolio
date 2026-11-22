@@ -383,6 +383,15 @@ def convert_clean_hand_md(path):
     return chapters
 
 
+# The Clean Hand's timeline is set two years earlier than its manuscript says (the fire is 2006, the story runs 2023-2024).
+YEAR = re.compile(r"(?<!\d)(1[89]\d\d|20\d\d)(?!\d)")
+HAND_SHIFT = -2
+
+
+def shift_years(text, by=HAND_SHIFT):
+    return YEAR.sub(lambda m: str(int(m.group(1)) + by), text)
+
+
 def convert_clean_hand_publisher(path):
     """The Clean Hand from the publisher-format manuscript: bold centred PROLOG / BAB X / EPILOG, then the name, then the dateline."""
     doc, _, _ = load(path)
@@ -530,7 +539,12 @@ def main(folder):
     if hand_pub or hand_md.exists() or (hand.exists() and zipfile.is_zipfile(hand)):
         item = by_id["novel-the-clean-hand"]
         if hand_pub:
-            chapters = to_chapters(convert_clean_hand_publisher(hand_pub))
+            parsed_hand = convert_clean_hand_publisher(hand_pub)
+            # shift only while the manuscript still carries the old years (its prologue is dated 2008)
+            if "2008" in parsed_hand[0]["blocks"][0]:
+                for ch in parsed_hand:
+                    ch["blocks"] = [shift_years(b) for b in ch["blocks"]]
+            chapters = to_chapters(parsed_hand)
             # the publisher manuscript has no appendices: keep the ones already on the site
             for c in [c for c in item["chapters"] if c["title"].startswith("Lampiran")]:
                 chapters.append({**c, "chapterNumber": len(chapters) + 1})
