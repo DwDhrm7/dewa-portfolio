@@ -388,6 +388,21 @@ YEAR = re.compile(r"(?<!\d)(1[89]\d\d|20\d\d)(?!\d)")
 HAND_SHIFT = -2
 
 
+# With the story two years earlier, 17 September falls on a Tuesday, not a Thursday: the days around it follow.
+# Each pair is (what the manuscript says, what the site says); a pair that no longer matches is simply skipped.
+HAND_WEEKDAYS = [
+    ("hari Selasa, membawa satu tas", "hari Sabtu, membawa satu tas"),
+    ("Selasa malam, sendirian di apartemennya", "Sabtu malam, sendirian di apartemennya"),
+    ("digelar Rabu malam", "digelar Minggu malam"),
+    ("Hari Kamis. Lusa.", "Hari Selasa. Lusa."),
+    ("mulai Rabu malam di RS", "mulai Minggu malam di RS"),
+    ("“Kamis. Sif pagi.", "“Selasa. Sif pagi."),
+    ("Kamis pagi kita angkut", "Selasa pagi kita angkut"),
+    ("sampai hari Kamis.", "sampai hari Selasa."),
+    ("Kamis, tujuh belas September", "Selasa, tujuh belas September"),
+]
+
+
 def shift_years(text, by=HAND_SHIFT):
     return YEAR.sub(lambda m: str(int(m.group(1)) + by), text)
 
@@ -544,6 +559,10 @@ def main(folder):
             if "2008" in parsed_hand[0]["blocks"][0]:
                 for ch in parsed_hand:
                     ch["blocks"] = [shift_years(b) for b in ch["blocks"]]
+                for ch in parsed_hand:
+                    if ch["name"] == "Tujuh Belas September":
+                        for old, new in HAND_WEEKDAYS:
+                            ch["blocks"] = [blk.replace(old, new) for blk in ch["blocks"]]
             chapters = to_chapters(parsed_hand)
             # the publisher manuscript has no appendices: keep the ones already on the site
             for c in [c for c in item["chapters"] if c["title"].startswith("Lampiran")]:
