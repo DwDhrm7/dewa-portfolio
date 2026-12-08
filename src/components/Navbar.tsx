@@ -15,7 +15,7 @@ export default function Navbar() {
   const { language, toggleLanguage } = useLanguage();
   const t = translations[language];
 
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname.startsWith("/tech/flight")) return null;
 
   const isWriter = pathname.startsWith("/writer");
   const isEn = language === "en";

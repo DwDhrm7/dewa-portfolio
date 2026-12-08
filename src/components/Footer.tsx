@@ -16,7 +16,7 @@ export default function Footer() {
   const { language } = useLanguage();
   const t = translations[language];
 
-  if (pathname === "/") return null;
+  if (pathname === "/" || pathname.startsWith("/tech/flight")) return null;
 
   const isWriter = pathname.startsWith("/writer");
   const backLabel = language === "en" ? "Back" : "Kembali";
