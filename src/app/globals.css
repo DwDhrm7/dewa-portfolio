@@ -186,3 +186,50 @@ select {
   color: #2a1e12;
   text-shadow: 0 1px 0 rgba(255, 240, 210, 0.35);
 }
+
+/* ---------------------------------------------------------------- tech realm grounds (prototype)
+   Scenes carry data-tone. Burgundy is cloth: two crossed noise fields make warp and weft. Black is a fine
+   grain with a low ember of burgundy. Glow is paper with a soft wash of burgundy light. */
+[data-tone="burgundy"] {
+  background-color: #32000c;
+  background-image:
+    radial-gradient(60% 55% at 22% 18%, rgba(140, 22, 52, 0.55), transparent 70%),
+    radial-gradient(55% 60% at 85% 95%, rgba(0, 0, 0, 0.55), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9 0.035' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.85  0 0 0 0.55 -0.2'/%3E%3C/filter%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035 0.9' numOctaves='2' seed='9'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.7 -0.25'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+section[data-tone="burgundy"] { background-color: #32000c; }
+[data-tone="black"] {
+  background-color: #0e0b0b;
+  background-image:
+    radial-gradient(50% 45% at 88% 12%, rgba(90, 8, 28, 0.45), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' seed='2'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
+[data-tone="glow"] {
+  background-image:
+    radial-gradient(45% 50% at 80% 30%, rgba(50, 0, 12, 0.09), transparent 70%),
+    radial-gradient(40% 45% at 10% 85%, rgba(50, 0, 12, 0.07), transparent 70%);
+}
+
+/* On a dark ground the ink turns to paper and the accent turns to paper with the ground showing through. */
+[data-dark] {
+  --fa: #f4f1ea;
+  --fs: rgba(244, 241, 234, 0.5);
+  color: #f4f1ea;
+}
+[data-tone="burgundy"] { --ground: #32000c; }
+[data-tone="black"] { --ground: #0e0b0b; }
+[data-dark] .text-neutral-950 { color: #f4f1ea; }
+[data-dark] .text-neutral-600 { color: rgba(244, 241, 234, 0.74); }
+[data-dark] .text-neutral-500 { color: rgba(244, 241, 234, 0.56); }
+[data-dark] .text-neutral-400 { color: rgba(244, 241, 234, 0.42); }
+[data-dark] .border-neutral-300,
+[data-dark] .border-neutral-400,
+[data-dark] .divide-neutral-300 > * + * { border-color: rgba(244, 241, 234, 0.22); }
+[data-dark] .bg-neutral-300 { background-color: rgba(244, 241, 234, 0.2); }
+[data-dark] .bg-\[\#f4f1ea\] { background-color: var(--ground); }
+[data-dark] .text-\[\#f4f1ea\] { color: var(--ground); }
+[data-dark] .placeholder\:text-neutral-400::placeholder { color: rgba(244, 241, 234, 0.4); }
+[data-dark] ::selection { background: #f4f1ea; color: var(--ground); }
+/* the toolkit was always dark: its paper text stays paper when it sits on cloth */
+section#toolkit[data-dark] { color: #f4f1ea; }
+section#toolkit[data-dark] .text-\[\#f4f1ea\] { color: #f4f1ea; }

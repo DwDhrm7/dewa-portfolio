@@ -41,7 +41,7 @@ export const artifacts: Artifact[] = [
       en: "Team Lead",
     },
     description: {
-      id: "Proposal Kompetisi GEMASTIK XIX 2026. Merancang sistem smart tourism yang membantu wisatawan Bali mengambil keputusan perjalanan berdasarkan kondisi aktual dan prediksi saat tiba (arrival time context intelligence), menjawab ketimpangan distribusi kunjungan dan overtourism di destinasi populer melalui mekanisme adaptive itinerary (keep, reroute, reschedule, reorder, replace) yang terintegrasi dengan Google Maps Platform, OpenWeather, dan Gemini API.",
+      id: "Proposal untuk GEMASTIK XIX 2026. NADI membantu wisatawan di Bali memutuskan rencana perjalanan berdasarkan kondisi saat mereka tiba nanti, bukan cuma kondisi sekarang. Tujuannya meratakan kunjungan yang selama ini menumpuk di destinasi populer (overtourism). Caranya lewat itinerary yang bisa menyesuaikan diri: tetap, ganti rute, ganti jadwal, ubah urutan, atau ganti tujuan, terhubung dengan Google Maps Platform, OpenWeather, dan Gemini API.",
       en: "GEMASTIK XIX 2026 Competition Proposal. Designed a smart tourism system that helps travelers in Bali make travel decisions based on actual and predicted arrival-time conditions, addressing uneven tourist distribution and overtourism at popular destinations through a tiered adaptive itinerary mechanism (keep, reroute, reschedule, reorder, replace) integrated with Google Maps Platform, OpenWeather, and the Gemini API.",
     },
     techStack: [
@@ -55,9 +55,9 @@ export const artifacts: Artifact[] = [
     links: [],
     reflection: {
       id: {
-        what: "Sebagai ketua tim beranggotakan 3 orang, saya merancang arsitektur intelligence layer meliputi computer vision berbasis YOLO untuk data CCTV/ATCS, peramalan kepadatan destinasi, dan sistem rekomendasi tourism flow distribution, sekaligus membangun purwarupa NADI Control Center sebagai dashboard operator kota untuk pemantauan langsung, verifikasi insiden, dan evaluasi kebijakan.",
-        soWhat: "Proyek ini mengasah kemampuan saya merancang sistem multi-layer yang menggabungkan computer vision, data cuaca, dan geospasial dalam satu alur pengambilan keputusan, sambil tetap menjaga keputusan akhir di tangan pengguna. Saya juga belajar menerjemahkan masalah kebijakan publik yang kompleks (overtourism) menjadi arsitektur teknis yang dapat diimplementasikan.",
-        nowWhat: "Ke depan, saya ingin mengembangkan NADI lebih jauh dengan data lalu lintas real-time dari lebih banyak sumber dan menguji sistem ini bersama stakeholder pariwisata di Bali untuk validasi dampak nyata.",
+        what: "Saya memimpin tim tiga orang dan merancang lapisan kecerdasannya: computer vision berbasis YOLO untuk membaca data CCTV/ATCS, prediksi kepadatan destinasi, dan sistem yang menyarankan ke mana arus wisatawan sebaiknya dialihkan. Saya juga membangun purwarupa NADI Control Center, dashboard untuk operator kota memantau kondisi langsung, memverifikasi kejadian, dan menilai dampak kebijakan.",
+        soWhat: "Di sini saya belajar menyatukan computer vision, data cuaca, dan data geospasial ke dalam satu alur pengambilan keputusan, tanpa merebut keputusan akhir dari tangan pengguna. Saya juga belajar mengubah masalah kebijakan publik yang rumit seperti overtourism menjadi arsitektur teknis yang bisa benar-benar dibangun.",
+        nowWhat: "Berikutnya, saya ingin memberi NADI data lalu lintas real-time dari lebih banyak sumber, lalu mengujinya bersama pelaku pariwisata di Bali untuk melihat dampaknya di lapangan.",
       },
       en: {
         what: "As lead of a 3-person team, I designed the intelligence layer architecture including YOLO-based computer vision for CCTV/ATCS data, destination crowd forecasting, and a tourism flow distribution recommendation system, and built a working prototype of the NADI Control Center, a city operator dashboard for live monitoring, incident verification, and policy evaluation.",
@@ -74,11 +74,11 @@ export const artifacts: Artifact[] = [
     },
     category: "Project Based",
     role: {
-      id: "Pengembang IoT & Web",
+      id: "IoT & Web Developer",
       en: "IoT & Web Developer",
     },
     description: {
-      id: "Sistem IoT untuk kos-kosan pintar yang memonitor konsumsi daya listrik (ESP32, PZEM-004T) dan penggunaan air (YF-S201) secara real-time melalui komunikasi MQTT/HiveMQ. Membangun dashboard monitoring berbasis Next.js dan mendukung aplikasi companion berbasis React Native.",
+      id: "Sistem IoT untuk kos-kosan yang memantau pemakaian listrik (ESP32, PZEM-004T) dan air (YF-S201) secara real-time lewat MQTT/HiveMQ. Saya membangun dashboard pemantauannya dengan Next.js dan ikut menggarap aplikasi pendamping di React Native.",
       en: "An IoT system for smart boarding houses that monitors electricity consumption (ESP32, PZEM-004T) and water usage (YF-S201) in real time over MQTT/HiveMQ. Built the monitoring dashboard in Next.js and supported a companion React Native app.",
     },
     techStack: [
@@ -93,9 +93,9 @@ export const artifacts: Artifact[] = [
     links: [],
     reflection: {
       id: {
-        what: "Saya merancang alur data dari sensor daya listrik dan sensor debit air menuju broker MQTT (HiveMQ), lalu menampilkannya secara real-time di dashboard Next.js dan aplikasi companion React Native untuk pemilik dan penghuni kos.",
-        soWhat: "Proyek ini memperdalam pemahaman saya tentang pengukuran daya listrik (ESP32 + PZEM-004T) dan debit air (YF-S201) di level hardware, serta cara menjaga konsistensi data antara edge device, broker MQTT, dan dua antarmuka klien yang berbeda.",
-        nowWhat: "Ke depan, saya ingin menambahkan notifikasi konsumsi berlebih dan estimasi biaya otomatis agar COASTHER lebih siap digunakan di kos-kosan nyata.",
+        what: "Saya merancang perjalanan data dari sensor listrik dan sensor aliran air ke broker MQTT (HiveMQ), lalu menampilkannya secara real-time di dashboard Next.js dan aplikasi React Native, untuk pemilik maupun penghuni kos.",
+        soWhat: "Saya jadi paham betul cara mengukur daya listrik (ESP32 + PZEM-004T) dan aliran air (YF-S201) langsung dari perangkat kerasnya, juga cara menjaga data tetap sama antara edge device, broker MQTT, dan dua aplikasi yang berbeda.",
+        nowWhat: "Berikutnya, saya ingin menambah peringatan saat pemakaian berlebih dan perkiraan tagihan otomatis, supaya COASTHER siap dipakai di kos-kosan sungguhan.",
       },
       en: {
         what: "I designed the data flow from electricity and water-flow sensors to an MQTT broker (HiveMQ), then surfaced it in real time on a Next.js dashboard and a companion React Native app for boarding house owners and tenants.",
@@ -112,11 +112,11 @@ export const artifacts: Artifact[] = [
     },
     category: "Project Based",
     role: {
-      id: "Ketua Proyek & Pengembang",
+      id: "Ketua Proyek & Developer",
       en: "Project Leader & Developer",
     },
     description: {
-      id: "Pengembangan sistem rambu lalu lintas cerdas berbasis IoT dan AI menggunakan YOLOv8 untuk mendeteksi kendaraan dan menyesuaikan durasi lampu hijau secara otomatis, dengan tujuan mengurangi kemacetan di area perkotaan melalui edge computing dan dashboard analitik.",
+      id: "Lampu lalu lintas pintar berbasis IoT dan AI. YOLOv8 menghitung kendaraan yang mengantre, lalu durasi lampu hijau menyesuaikan sendiri. Tujuannya mengurangi macet di kota, dengan pemrosesan langsung di perangkat (edge computing) dan dashboard analitik.",
       en: "Development of an intelligent traffic light system based on IoT and AI using YOLOv8 to detect vehicles and automatically adjust green light duration, aiming to reduce congestion in urban areas through edge computing and analytics dashboard.",
     },
     techStack: [
@@ -134,9 +134,9 @@ export const artifacts: Artifact[] = [
     ],
     reflection: {
       id: {
-        what: "Proyek ini melibatkan perumusan konsep AIoT untuk mengatasi masalah kemacetan urban, pembuatan model deteksi kendaraan menggunakan YOLOv8, integrasi kamera dan Raspberry Pi sebagai edge device, pengembangan dashboard monitoring real-time, serta pengujian prototipe di lingkungan simulasi. Saya memimpin tim dari ideasi hingga implementasi teknis, koordinasi pengumpulan dataset, training model, dan integrasi hardware-software.",
-        soWhat: "Pembelajaran terbesar adalah memahami trade-off antara akurasi model dengan kecepatan inferensi pada perangkat edge yang terbatas. Saya belajar pentingnya optimasi model agar dapat berjalan real-time di Raspberry Pi, kolaborasi lintas hardware dan software engineering, serta problem-solving di kondisi nyata seperti variasi pencahayaan dan sudut kamera. Proyek ini mengajarkan saya bagaimana menerjemahkan konsep AI menjadi solusi praktis yang dapat diimplementasikan.",
-        nowWhat: "Ke depan, saya berencana mengembangkan SIGMA menjadi sistem skala kota dengan integrasi data lalu lintas real-time dari berbagai sumber, eksplorasi multi-sensor fusion untuk meningkatkan akurasi, serta publikasi ilmiah tentang metodologi dan hasil penelitian. Saya juga ingin berkontribusi pada implementasi smart city di Indonesia dengan menguji sistem ini di lokasi nyata dan berkolaborasi dengan stakeholder pemerintah.",
+        what: "Saya memimpin tim dari ide sampai jadi: merumuskan konsep AIoT untuk masalah macet di kota, melatih model deteksi kendaraan dengan YOLOv8, memasang kamera dan Raspberry Pi sebagai edge device, membangun dashboard pemantauan real-time, dan menguji purwarupanya di lingkungan simulasi. Saya juga mengatur pengumpulan dataset, pelatihan model, dan penyatuan hardware dengan software.",
+        soWhat: "Pelajaran terbesarnya: akurasi model dan kecepatan inferensi selalu tarik-menarik, apalagi di perangkat edge yang terbatas. Saya belajar mengoptimasi model supaya tetap real-time di Raspberry Pi, bekerja di antara tim hardware dan software, dan menghadapi masalah dunia nyata seperti cahaya yang berubah-ubah dan sudut kamera. Dari sini saya belajar mengubah konsep AI menjadi solusi yang benar-benar bisa dipasang.",
+        nowWhat: "Berikutnya, saya ingin membawa SIGMA ke skala kota: menggabungkan data lalu lintas real-time dari berbagai sumber, mencoba fusi beberapa sensor supaya lebih akurat, dan menerbitkan metode serta hasilnya. Saya juga ingin mengujinya di persimpangan sungguhan bersama pemerintah, sebagai sumbangan kecil untuk smart city di Indonesia.",
       },
       en: {
         what: "This project involved formulating an AIoT concept to address urban congestion issues, creating a vehicle detection model using YOLOv8, integrating cameras and Raspberry Pi as edge devices, developing a real-time monitoring dashboard, and testing prototypes in simulated environments. I led the team from ideation to technical implementation, coordinating dataset collection, model training, and hardware-software integration.",
@@ -153,11 +153,11 @@ export const artifacts: Artifact[] = [
     },
     category: "Project Based",
     role: {
-      id: "Pengembang Aplikasi Mobile",
+      id: "Mobile Developer",
       en: "Mobile Developer",
     },
     description: {
-      id: "Aplikasi mobile React Native untuk monitoring pertanian dan greenhouse secara real-time. AgriSense Mobile menghadirkan pembacaan sensor langsung, kontrol aktuator jarak jauh, insight cuaca, rekomendasi AI, serta visualisasi data historis dalam antarmuka yang bersih dan modern.",
+      id: "Aplikasi React Native untuk memantau lahan dan greenhouse secara real-time. Di satu layar ada bacaan sensor langsung, kendali aktuator dari jauh, info cuaca, saran dari AI, dan grafik data historis, dengan tampilan yang bersih dan modern.",
       en: "A React Native mobile application for real-time agricultural and greenhouse monitoring. AgriSense Mobile combines live sensor readings, remote actuator control, weather insights, AI recommendations, and historical data visualization in a clean, modern interface.",
     },
     techStack: [
@@ -176,9 +176,9 @@ export const artifacts: Artifact[] = [
     ],
     reflection: {
       id: {
-        what: "Proyek ini berfokus pada pengembangan aplikasi mobile untuk kebutuhan monitoring pertanian modern. Saya merancang pengalaman pengguna yang memudahkan pemantauan suhu, kelembapan, soil moisture, dan intensitas cahaya secara real-time, sekaligus menyediakan kontrol aktuator seperti pompa, kipas, dan grow light dari satu dashboard.",
-        soWhat: "Melalui proyek ini, saya memperdalam integrasi antara antarmuka mobile, komunikasi MQTT, layanan cuaca, dan rekomendasi AI dalam satu alur kerja yang konsisten. Tantangan utamanya adalah menjaga pengalaman tetap sederhana meskipun sistem membawa banyak informasi operasional dan data lingkungan secara bersamaan.",
-        nowWhat: "Ke depan, saya ingin mengembangkan AgriSense Mobile menjadi platform yang lebih matang dengan analitik yang lebih dalam, notifikasi yang lebih kontekstual, dan integrasi perangkat lapangan yang lebih luas untuk mendukung keputusan budidaya secara real-time.",
+        what: "Saya merancang aplikasinya supaya petani bisa memantau suhu, kelembapan udara, kelembapan tanah, dan intensitas cahaya secara real-time, sekaligus menyalakan pompa, kipas, dan grow light dari satu dashboard.",
+        soWhat: "Di sini saya belajar menyatukan aplikasi mobile, MQTT, layanan cuaca, dan saran AI dalam satu alur yang konsisten. Tantangan terbesarnya menjaga aplikasi tetap sederhana, padahal informasi yang dibawanya banyak sekali.",
+        nowWhat: "Berikutnya, saya ingin AgriSense Mobile punya analitik yang lebih dalam, notifikasi yang lebih paham konteks, dan dukungan untuk lebih banyak perangkat lapangan, supaya keputusan bertani bisa diambil saat itu juga.",
       },
       en: {
         what: "This project focused on building a mobile application for modern agriculture monitoring. I designed a user experience that makes it easy to track temperature, humidity, soil moisture, and light intensity in real time, while also providing actuator controls such as pumps, fans, and grow lights from a single dashboard.",
@@ -192,7 +192,7 @@ export const artifacts: Artifact[] = [
   {
     id: "dangdut-research",
     title: {
-      id: "Implementation of the Hybrid K-Nearest Neighbour Algorithm for Dangdut Music Sub-Genre Classification",
+      id: "Penerapan Hybrid K-Nearest Neighbour untuk Klasifikasi Sub-Genre Musik Dangdut",
       en: "Implementation of the Hybrid K-Nearest Neighbour Algorithm for Dangdut Music Sub-Genre Classification",
     },
     category: "Case Based",
@@ -201,7 +201,7 @@ export const artifacts: Artifact[] = [
       en: "Research Assistant / Student Researcher",
     },
     description: {
-      id: "Terlibat dalam penelitian dosen di bidang machine learning, khususnya implementasi algoritma Hybrid K-NN untuk klasifikasi sub-genre musik dangdut. Berkontribusi pada pengumpulan data audio, labeling, dan diskusi terkait teknik ekstraksi fitur serta evaluasi model.",
+      id: "Ikut dalam penelitian dosen di bidang machine learning: memakai Hybrid K-NN untuk mengenali sub-genre musik dangdut. Saya membantu mengumpulkan data audio, melabelinya, dan ikut mendiskusikan cara mengekstraksi fitur serta mengevaluasi model.",
       en: "Involved in faculty research in machine learning, specifically implementing Hybrid K-NN algorithm for dangdut music sub-genre classification. Contributed to audio data collection, labeling, and discussions on feature extraction techniques and model evaluation.",
     },
     techStack: [
@@ -219,9 +219,9 @@ export const artifacts: Artifact[] = [
     ],
     reflection: {
       id: {
-        what: "Dalam penelitian ini, saya terlibat dalam tahap pengumpulan dataset audio dari berbagai sub-genre dangdut, melakukan pelabelan data dengan supervisi dosen, serta diskusi mendalam tentang teknik ekstraksi fitur audio seperti MFCC (Mel-Frequency Cepstral Coefficients). Saya juga membantu dalam proses pre-processing data, dokumentasi metodologi, dan analisis hasil klasifikasi menggunakan algoritma Hybrid K-NN.",
-        soWhat: "Pengalaman ini membuka wawasan saya tentang alur penelitian ilmiah yang sistematis, mulai dari identifikasi masalah hingga publikasi. Saya belajar pentingnya kualitas data dalam machine learning, cara membaca dan membandingkan paper ilmiah, serta memahami bagaimana algoritma klasik seperti K-NN dapat dimodifikasi untuk domain spesifik. Penelitian di ranah musik tradisional/daerah mengajarkan saya bahwa AI dapat diaplikasikan untuk melestarikan dan menganalisis warisan budaya lokal.",
-        nowWhat: "Ke depan, saya ingin memperdalam riset di bidang audio AI dan music information retrieval, mengeksplorasi deep learning untuk klasifikasi musik yang lebih kompleks, serta mengembangkan proyek penelitian mandiri yang dapat dipublikasikan di jurnal internasional. Pengalaman ini menjadi fondasi untuk mempersiapkan diri menuju studi lanjut S2 di bidang AI dan berkontribusi pada penelitian yang lebih impactful.",
+        what: "Saya ikut mengumpulkan rekaman dari berbagai sub-genre dangdut, melabelinya di bawah bimbingan dosen, dan berdiskusi panjang soal cara mengekstraksi fitur audio seperti MFCC. Saya juga membantu menyiapkan data, mendokumentasikan metode, dan menganalisis hasil klasifikasinya.",
+        soWhat: "Dari sini saya melihat langsung bagaimana riset berjalan, dari merumuskan masalah sampai terbit. Saya belajar bahwa kualitas data menentukan segalanya, cara membaca dan membandingkan paper, dan bagaimana algoritma klasik seperti K-NN bisa diubah untuk kasus yang spesifik. Meneliti musik daerah juga membuat saya sadar AI bisa dipakai untuk merawat dan memahami warisan budaya kita sendiri.",
+        nowWhat: "Berikutnya, saya ingin mendalami audio AI dan music information retrieval, mencoba deep learning untuk klasifikasi musik yang lebih rumit, dan menggarap riset sendiri yang bisa terbit di jurnal internasional. Pengalaman ini jadi pijakan saya menuju S2 di bidang AI.",
       },
       en: {
         what: "In this research, I was involved in collecting audio datasets from various dangdut sub-genres, performing data labeling under faculty supervision, and in-depth discussions on audio feature extraction techniques such as MFCC (Mel-Frequency Cepstral Coefficients). I also assisted in data pre-processing, methodology documentation, and analysis of classification results using the Hybrid K-NN algorithm.",
@@ -243,7 +243,7 @@ export const artifacts: Artifact[] = [
       en: "Researcher / Student Researcher",
     },
     description: {
-      id: "Studi lanjutan dari riset Hybrid K-NN sebelumnya, menerapkan 13 koefisien Mel-Frequency Cepstral Coefficient (MFCC) pada 730 sampel audio dan membandingkan performa K-NN konvensional, Hybrid K-NN yang dioptimasi GA, SVM, dan Decision Tree. Model Hybrid K-NN dengan GA mencapai akurasi terbaik 98,90%.",
+      id: "Lanjutan dari riset Hybrid K-NN sebelumnya. Kali ini saya memakai 13 koefisien MFCC pada 730 sampel audio, lalu membandingkan K-NN biasa, Hybrid K-NN yang dioptimasi GA, SVM, dan Decision Tree. Hybrid K-NN dengan GA jadi yang paling akurat: 98,90%.",
       en: "A follow-up study to the earlier Hybrid K-NN research, applying 13 Mel-Frequency Cepstral Coefficient (MFCC) features across 730 audio samples and comparing conventional K-NN, GA-optimized Hybrid K-NN, SVM, and Decision Tree. The GA-optimized Hybrid K-NN model achieved the best accuracy of 98.90%.",
     },
     techStack: [
@@ -262,9 +262,9 @@ export const artifacts: Artifact[] = [
     ],
     reflection: {
       id: {
-        what: "Saya memperluas dataset penelitian sebelumnya menjadi 730 sampel audio, mengekstraksi 13 koefisien MFCC, melakukan normalisasi data dan analisis PCA untuk memvalidasi keterpisahan antar kelas, lalu membandingkan empat algoritma klasifikasi menggunakan skema split data 70:30 dan cross-validation.",
-        soWhat: "Riset ini mengajarkan saya pentingnya pemilihan fitur (feature engineering) dalam meningkatkan performa model secara drastis — akurasi naik dari 74,31% pada studi pertama menjadi 98,90% setelah beralih ke fitur MFCC. Saya juga belajar memvalidasi generalisasi model melalui cross-validation dan standar deviasi yang rendah, bukan hanya mengejar angka akurasi tertinggi.",
-        nowWhat: "Ke depan, saya ingin menguji fitur MFCC ini pada dataset musik daerah lain dan mengeksplorasi arsitektur deep learning untuk audio classification sebagai kelanjutan dari riset ini.",
+        what: "Saya menambah dataset jadi 730 sampel audio, mengekstraksi 13 koefisien MFCC, menormalkan data, dan memakai PCA untuk memastikan tiap kelas memang terpisah. Setelah itu empat algoritma saya bandingkan dengan pembagian data 70:30 dan cross-validation.",
+        soWhat: "Riset ini menunjukkan seberapa besar pengaruh pemilihan fitur: akurasi melonjak dari 74,31% di studi pertama menjadi 98,90% begitu beralih ke MFCC. Saya juga belajar memastikan model benar-benar bisa digeneralisasi lewat cross-validation dan simpangan baku yang kecil, bukan sekadar mengejar angka akurasi tertinggi.",
+        nowWhat: "Berikutnya, saya ingin mencoba MFCC pada musik daerah lain dan menjajal arsitektur deep learning untuk klasifikasi audio.",
       },
       en: {
         what: "I extended the earlier dataset to 730 audio samples, extracted 13 MFCC coefficients, performed data normalization and PCA analysis to validate class separability, then compared four classification algorithms using a 70:30 train-test split and cross-validation.",

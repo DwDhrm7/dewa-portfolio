@@ -20,6 +20,8 @@ const config: Config = {
         wash: "#f3ede4",
         ink: { DEFAULT: "#241c15", soft: "#6b5d50" },
         oak: "#8a6a4a",
+        // Tech realm: a deep burgundy accent beside the black ink.
+        burgundy: "#32000C",
       },
       fontFamily: {
         sans: ["var(--font-body)", "system-ui", "sans-serif"],

@@ -10,6 +10,7 @@ import { TransitionLink } from "@/components/RealmTransition";
 import Pinned from "./Pinned";
 import { ResearchArt, Rocket } from "./Illustrations";
 import { eyebrow, pad } from "./Works";
+import { useCentered, useTone } from "./style";
 
 type Lang = "id" | "en";
 type T = (typeof translations)["en"];
@@ -47,7 +48,7 @@ function Study({ a, i, p, lang, onOpen }: { a: Artifact; i: number; p: MotionVal
   const opacity = useTransform(p, i === 0 ? [0, 0.55, 0.65] : [0.55, 0.65, 1], i === 0 ? [1, 1, 0.35] : [0.35, 1, 1]);
   const reduce = useReducedMotion();
   return (
-    <motion.li style={reduce ? undefined : { opacity }} className="border-l border-neutral-950 pl-4">
+    <motion.li style={reduce ? undefined : { opacity }} className="border-l border-[var(--fa)] pl-4">
       <p className={eyebrow}>
         {pad(i + 1)} · {a.role[lang]}
       </p>
@@ -80,22 +81,25 @@ export function Journey({ lang }: { lang: Lang }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start 70%", "end 60%"] });
   const reduce = useReducedMotion();
+  const c = useCentered();
+  // the line runs down the middle when centered, beside the dates otherwise
+  const line = c ? "left-[5px] md:left-1/2" : "left-[5px] md:left-[calc(9rem+5px)]";
   return (
-    <section id="journey" data-scene className="px-6 py-28 md:px-14 md:py-40 lg:px-20">
+    <section id="journey" data-scene {...useTone("journey")} className={`px-6 py-28 md:px-14 md:py-40 lg:px-20 ${c ? "md:text-center" : ""}`}>
       <p className={eyebrow}>05 · {lang === "en" ? "Journey" : "Jejak"}</p>
-      <h2 className="mt-4 max-w-4xl font-headline text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-7xl">
-        {lang === "en" ? "The flight path so far." : "Lintasan sejauh ini."}
+      <h2 className={`mt-4 max-w-4xl font-headline ${c ? "md:mx-auto" : ""} text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-7xl`}>
+        {lang === "en" ? "The flight path so far." : "Perjalanan sejauh ini."}
       </h2>
-      <p className="mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 md:text-lg">{r.summary}</p>
+      <p className={`mt-6 max-w-2xl text-base leading-relaxed text-neutral-600 md:text-lg ${c ? "md:mx-auto" : ""}`}>{r.summary}</p>
 
       <div ref={ref} className="relative mt-16 md:mt-24">
-        <div className="absolute bottom-0 left-[5px] top-0 w-px bg-neutral-300 md:left-[calc(9rem+5px)]" />
+        <div className={`absolute bottom-0 top-0 w-px bg-neutral-300 ${line}`} />
         <motion.div
-          className="absolute bottom-0 left-[5px] top-0 w-px origin-top bg-neutral-950 md:left-[calc(9rem+5px)]"
+          className={`absolute bottom-0 top-0 w-px origin-top bg-[var(--fa)] ${line}`}
           style={{ scaleY: reduce ? 1 : scrollYProgress }}
         />
         <ol className="grid gap-14 md:gap-20">
-          {stops.map((s) => (
+          {stops.map((s, i) => (c ? <CenteredStop key={s.title + s.period} s={s} left={i % 2 === 0} reduce={!!reduce} /> : (
             <motion.li
               key={s.title + s.period}
               initial={reduce ? false : { opacity: 0, y: 24 }}
@@ -104,7 +108,7 @@ export function Journey({ lang }: { lang: Lang }) {
               transition={{ duration: 0.5 }}
               className="relative grid gap-2 pl-8 md:grid-cols-[9rem_1fr] md:gap-0 md:pl-0"
             >
-              <span className="absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border border-neutral-950 bg-[#f4f1ea] md:left-[9rem]" />
+              <span className="absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border border-[var(--fa)] bg-[#f4f1ea] md:left-[9rem]" />
               <p className={`${eyebrow} md:pr-8 md:pt-1 md:text-right`}>{s.period}</p>
               <div className="md:pl-12">
                 <h3 className="font-headline text-2xl font-bold leading-tight tracking-[-0.03em] md:text-3xl">{s.title}</h3>
@@ -112,10 +116,33 @@ export function Journey({ lang }: { lang: Lang }) {
                 <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-neutral-600 md:text-base">{s.body}</p>
               </div>
             </motion.li>
-          ))}
+          )))}
         </ol>
       </div>
     </section>
+  );
+}
+
+type Stop = { period: string; title: string; subtitle: string; body: string };
+
+/** A stop on the centered timeline: the story on one side of the line, its date on the other, alternating. */
+function CenteredStop({ s, left, reduce }: { s: Stop; left: boolean; reduce: boolean }) {
+  return (
+    <motion.li
+      initial={reduce ? false : { opacity: 0, y: 24 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, margin: "0px 0px -15% 0px" }}
+      transition={{ duration: 0.5 }}
+      className="relative grid gap-2 pl-8 text-left md:grid-cols-2 md:gap-x-24 md:pl-0"
+    >
+      <span className="absolute left-0 top-1.5 h-[11px] w-[11px] rounded-full border border-[var(--fa)] bg-[#f4f1ea] md:left-1/2 md:-translate-x-[5px]" />
+      <p className={`${eyebrow} md:pt-1 ${left ? "md:order-2" : "md:text-right"}`}>{s.period}</p>
+      <div className={left ? "md:order-1 md:text-right" : ""}>
+        <h3 className="font-headline text-2xl font-bold leading-tight tracking-[-0.03em] md:text-3xl">{s.title}</h3>
+        <p className="mt-1 font-headline text-sm font-bold uppercase tracking-[0.12em] text-neutral-500">{s.subtitle}</p>
+        <p className={`mt-3 max-w-xl text-[15px] leading-relaxed text-neutral-600 md:text-base ${left ? "md:ml-auto" : ""}`}>{s.body}</p>
+      </div>
+    </motion.li>
   );
 }
 
@@ -129,10 +156,11 @@ export function Toolkit({ lang }: { lang: Lang }) {
   const right = useTransform(scrollYProgress, [0, 1], ["-35%", "0%"]);
   const skills = r.technicalSkills;
   const half = Math.ceil(skills.length / 2);
+  const c = useCentered();
   return (
-    <section ref={ref} id="toolkit" data-scene className="overflow-hidden bg-neutral-950 py-28 text-[#f4f1ea] md:py-40">
-      <div className="px-6 md:px-14 lg:px-20">
-        <p className={`${eyebrow} text-neutral-400`}>06 · {lang === "en" ? "Toolkit" : "Perkakas"}</p>
+    <section ref={ref} id="toolkit" data-scene {...useTone("toolkit")} className="overflow-hidden bg-[var(--fa)] py-28 text-[#f4f1ea] md:py-40">
+      <div className={`px-6 md:px-14 lg:px-20 ${c ? "text-center" : ""}`}>
+        <p className={`${eyebrow} text-[#f4f1ea]/60`}>06 · {lang === "en" ? "Toolkit" : "Perkakas"}</p>
         <h2 className="mt-4 font-headline text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-7xl">{r.technicalSkillsTitle}</h2>
       </div>
 
@@ -147,7 +175,7 @@ export function Toolkit({ lang }: { lang: Lang }) {
                   rel="noopener noreferrer"
                   tabIndex={i >= row.length ? -1 : undefined}
                   aria-hidden={i >= row.length || undefined}
-                  className="block whitespace-nowrap border border-white/20 px-5 py-3 font-headline text-2xl font-extrabold tracking-[-0.04em] transition hover:bg-[#f4f1ea] hover:text-neutral-950 md:px-7 md:py-4 md:text-5xl"
+                  className="block whitespace-nowrap border border-white/20 px-5 py-3 font-headline text-2xl font-extrabold tracking-[-0.04em] transition hover:bg-[#f4f1ea] hover:text-[var(--fa)] md:px-7 md:py-4 md:text-5xl"
                 >
                   {s.name}
                 </a>
@@ -160,15 +188,15 @@ export function Toolkit({ lang }: { lang: Lang }) {
       <div className="mt-20 grid gap-12 px-6 md:mt-28 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:gap-16 md:px-14 lg:px-20">
         <div>
           <h3 className="font-headline text-2xl font-bold tracking-[-0.03em] md:text-3xl">{r.workflowTitle}</h3>
-          <p className="mt-4 max-w-md text-base leading-relaxed text-neutral-400">{r.workflowDescription}</p>
+          <p className="mt-4 max-w-md text-base leading-relaxed text-[#f4f1ea]/65">{r.workflowDescription}</p>
         </div>
         <div>
-          <h3 className={`${eyebrow} text-neutral-400`}>{r.aiStackTitle}</h3>
+          <h3 className={`${eyebrow} text-[#f4f1ea]/60`}>{r.aiStackTitle}</h3>
           <ul className="mt-4 divide-y divide-white/10">
             {r.aiStack.map((a) => (
               <li key={a.name} className="grid gap-1 py-4 md:grid-cols-[9rem_1fr] md:gap-6">
                 <span className="font-headline text-lg font-bold tracking-[-0.02em]">{a.name}</span>
-                <span className="text-[15px] leading-relaxed text-neutral-400">{a.role}</span>
+                <span className="text-[15px] leading-relaxed text-[#f4f1ea]/65">{a.role}</span>
               </li>
             ))}
           </ul>
@@ -183,7 +211,7 @@ export function Toolkit({ lang }: { lang: Lang }) {
 export function Landing({ lang, gatewayLabel }: { lang: Lang; gatewayLabel: string }) {
   const t = translations[lang];
   return (
-    <section id="contact" data-scene>
+    <section id="contact" data-scene {...useTone("contact")}>
       <Pinned id="touchdown" screens={1.8}>
         {(p) => <Touchdown p={p} t={t} lang={lang} />}
       </Pinned>
@@ -215,11 +243,11 @@ function Touchdown({ p, t, lang }: { p: MotionValue<number>; t: T; lang: Lang })
           </div>
         </motion.div>
         <motion.div style={{ opacity: dust }} className="absolute -bottom-1 left-1/2 flex -translate-x-1/2 gap-10" aria-hidden>
-          <span className="h-px w-6 bg-neutral-950" />
-          <span className="h-px w-6 bg-neutral-950" />
+          <span className="h-px w-6 bg-[var(--fa)]" />
+          <span className="h-px w-6 bg-[var(--fa)]" />
         </motion.div>
       </div>
-      <div className="h-px w-full max-w-md bg-neutral-950" />
+      <div className="h-px w-full max-w-md bg-[var(--fa)]" />
     </div>
   );
 }
@@ -252,7 +280,7 @@ function Contact({ t, lang, gatewayLabel }: { t: T; lang: Lang; gatewayLabel: st
     }
   };
 
-  const field = "w-full border-b border-neutral-400 bg-transparent py-3 text-base text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-neutral-950";
+  const field = "w-full border-b border-neutral-400 bg-transparent py-3 text-base text-neutral-950 outline-none transition placeholder:text-neutral-400 focus:border-[var(--fa)]";
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm((f) => ({ ...f, [k]: e.target.value }));
   const busy = state === "sending";
 
@@ -276,7 +304,7 @@ function Contact({ t, lang, gatewayLabel }: { t: T; lang: Lang; gatewayLabel: st
           <button
             type="submit"
             disabled={busy}
-            className="inline-flex h-12 w-fit items-center gap-2 bg-neutral-950 px-6 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea] disabled:opacity-60"
+            className="inline-flex h-12 w-fit items-center gap-2 bg-[var(--fa)] px-6 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea] disabled:opacity-60"
           >
             <Send size={14} /> {busy ? c.sending : c.sendButton}
           </button>
@@ -310,7 +338,7 @@ function Contact({ t, lang, gatewayLabel }: { t: T; lang: Lang; gatewayLabel: st
             <a
               href={lang === "en" ? "/CV-dewa-dharma-en.pdf" : "/CV-dewa-dharma-id.pdf"}
               download
-              className="inline-flex h-11 items-center gap-2 border border-neutral-950 px-5 font-headline text-xs font-bold uppercase tracking-[0.14em]"
+              className="inline-flex h-11 items-center gap-2 border border-[var(--fa)] px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[var(--fa)]"
             >
               <Download size={14} /> {t.hero.downloadCV}
             </a>
@@ -321,7 +349,7 @@ function Contact({ t, lang, gatewayLabel }: { t: T; lang: Lang; gatewayLabel: st
       <div className="mt-24 flex flex-wrap items-center justify-between gap-4 border-t border-neutral-300 pt-6 font-headline text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-500">
         <span>© {new Date().getFullYear()} Dewa Dharma</span>
         <TransitionLink href="/" to="gateway" title="Dewa Dharma" label={gatewayLabel} className="inline-flex h-11 items-center gap-2 hover:text-neutral-950">
-          <ArrowLeft size={14} /> {lang === "en" ? "Back to the gateway" : "Kembali ke gerbang"}
+          <ArrowLeft size={14} /> {lang === "en" ? "Back" : "Kembali"}
         </TransitionLink>
       </div>
     </div>

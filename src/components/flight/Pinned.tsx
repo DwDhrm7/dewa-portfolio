@@ -2,6 +2,7 @@
 
 import { useRef, useSyncExternalStore, type ReactNode } from "react";
 import { useMotionValue, useReducedMotion, useScroll, type MotionValue } from "framer-motion";
+import { useTone } from "./style";
 
 const DESKTOP = "(min-width: 768px)";
 
@@ -38,10 +39,11 @@ export default function Pinned({
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const still = useMotionValue(1);
+  const tone = useTone(id);
 
   if (reduce)
     return (
-      <section id={id} ref={ref} data-scene className={`relative min-h-svh ${className}`}>
+      <section id={id} ref={ref} data-scene {...tone} className={`relative min-h-svh ${className}`}>
         {children(still)}
       </section>
     );
@@ -51,6 +53,7 @@ export default function Pinned({
       id={id}
       ref={ref}
       data-scene
+      {...tone}
       style={{ ["--s" as string]: screens }}
       className={`relative h-[calc(var(--s)*80svh)] md:h-[calc(var(--s)*100svh)] ${className}`}
     >

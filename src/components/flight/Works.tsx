@@ -7,6 +7,7 @@ import { artifacts, type Artifact } from "@/data/artifacts";
 import { translations } from "@/translations";
 import Pinned from "./Pinned";
 import { AgriArt, CoastherArt, NadiArt, SigmaArt } from "./Illustrations";
+import { useCentered } from "./style";
 
 type Lang = "id" | "en";
 type Art = ComponentType<{ p: MotionValue<number> }>;
@@ -74,7 +75,7 @@ function Track({ p, items, lang, onOpen }: { p: MotionValue<number>; items: { a:
         })}
       </motion.div>
       <div className="absolute bottom-6 left-6 right-6 h-px bg-neutral-300 md:left-14 md:right-24 lg:left-20">
-        <motion.div className="h-px origin-left bg-neutral-950" style={{ scaleX: bar }} />
+        <motion.div className="h-px origin-left bg-[var(--fa)]" style={{ scaleX: bar }} />
       </div>
     </div>
   );
@@ -87,19 +88,20 @@ function PanelSlot({ p, from, to, children }: { p: MotionValue<number>; from: nu
 
 function TitlePage({ lang, n, still }: { lang: Lang; n: number; still?: boolean }) {
   const t = translations[lang];
+  const c = useCentered();
   return (
-    <div className={`flex flex-col justify-center px-6 md:px-14 lg:px-20 ${still ? "" : "h-full"}`}>
+    <div className={`flex flex-col justify-center px-6 md:px-14 lg:px-20 ${still ? "" : "h-full"} ${c ? "items-center text-center" : ""}`}>
       <p className={eyebrow}>03 · {lang === "en" ? "Selected works" : "Karya pilihan"}</p>
       <h2 className="mt-6 font-headline text-[18vw] font-extrabold leading-[0.85] tracking-[-0.06em] md:text-[11vw]">
         Selected
         <br />
-        <span className="text-neutral-400">Works</span>
+        <span className="text-[var(--fs)]">Works</span>
         <span className="ml-3 inline-block -translate-y-[0.9em] align-baseline font-headline text-[5vw] tracking-normal text-neutral-950 md:text-[2.2vw]">({pad(n)})</span>
       </h2>
-      <p className="mt-8 max-w-md text-base leading-relaxed text-neutral-600 md:text-lg">{t.portfolio.intro}</p>
+      <p className={`mt-8 max-w-md text-base leading-relaxed text-neutral-600 md:text-lg ${c ? "mx-auto" : ""}`}>{t.portfolio.intro}</p>
       {!still && (
-        <p className={`${eyebrow} mt-10 inline-flex items-center gap-2 text-neutral-950`}>
-          {lang === "en" ? "Keep scrolling" : "Terus gulir"} <ArrowRight size={14} />
+        <p className={`${eyebrow} mt-10 inline-flex items-center gap-2 text-[var(--fa)]`}>
+          {lang === "en" ? "Keep scrolling" : "Terus scroll"} <ArrowRight size={14} />
         </p>
       )}
     </div>
@@ -262,7 +264,7 @@ export function CaseSheet({ a, lang, onClose }: { a: Artifact | null; lang: Lang
                     href={l.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex h-11 items-center gap-2 bg-neutral-950 px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea]"
+                    className="inline-flex h-11 items-center gap-2 bg-[var(--fa)] px-5 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea]"
                   >
                     {l.label} <ArrowUpRight size={14} />
                   </a>
