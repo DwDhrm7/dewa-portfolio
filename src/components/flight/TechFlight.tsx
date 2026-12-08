@@ -32,7 +32,7 @@ const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behav
  * The tech realm as one flight: no navbar, the reader only scrolls. Each scene holds the screen while its
  * contents move with the scroll, from the launch in the hero to the landing at the contact form.
  */
-export default function TechFlight({ look = "live" }: { look?: FlightLook }) {
+export default function TechFlight({ look = "center" }: { look?: FlightLook }) {
   const { language, toggleLanguage } = useLanguage();
   const lang = language as Lang;
   const t = translations[language];
