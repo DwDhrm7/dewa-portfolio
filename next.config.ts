@@ -11,6 +11,16 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The tech realm is one scrolling page now; the old pages land on their scene in it.
+  async redirects() {
+    return [
+      { source: "/about", destination: "/tech#who", permanent: true },
+      { source: "/portfolio", destination: "/tech#work", permanent: true },
+      { source: "/resume", destination: "/tech#journey", permanent: true },
+      { source: "/contact", destination: "/tech#contact", permanent: true },
+      { source: "/tech/flight", destination: "/tech", permanent: false },
+    ];
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

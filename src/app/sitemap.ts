@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { publishedItems } from "@/lib/writerContent";
 import { siteUrl } from "@/lib/site";
 
-const STATIC_PAGES = ["", "/tech", "/portfolio", "/about", "/resume", "/contact", "/writer", "/writer/puisi", "/writer/cerpen", "/writer/novel"];
+const STATIC_PAGES = ["", "/tech", "/writer", "/writer/puisi", "/writer/cerpen", "/writer/novel"];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const pages: MetadataRoute.Sitemap = STATIC_PAGES.map((path) => ({

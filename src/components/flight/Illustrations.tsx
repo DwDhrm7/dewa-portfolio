@@ -266,3 +266,108 @@ function Plant({ p, x, at }: P & { x: number; at: number }) {
     </motion.g>
   );
 }
+
+/* ---------------------------------------------------------------- research */
+
+// A fixed pseudo-random sequence, so the server and the browser draw the same picture.
+// Integer arithmetic only: Math.sin can differ in its last digits between the server and the browser.
+const rand = (i: number) => {
+  let x = Math.imul(i + 1, 2654435761) >>> 0;
+  x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0;
+  return ((x ^ (x >>> 13)) >>> 0) / 4294967296;
+};
+
+const WAVE = Array.from({ length: 121 }, (_, i) => {
+  const t = i / 120;
+  const env = Math.sin(Math.PI * t) * 0.85 + 0.15;
+  const y = 70 + env * 42 * (Math.sin(t * 58) * 0.6 + Math.sin(t * 23 + 1) * 0.4);
+  return `${i === 0 ? "M" : "L"}${(30 + t * 420).toFixed(1)} ${y.toFixed(1)}`;
+}).join(" ");
+
+const COLS = 24;
+const ROWS = 9;
+const CLUSTERS = [
+  { x: 120, y: 290, name: "koplo" },
+  { x: 240, y: 250, name: "klasik" },
+  { x: 360, y: 295, name: "pop" },
+];
+
+/** A dangdut recording becomes a spectrogram of MFCC bands, and the frames settle into sub-genre clusters. */
+export function ResearchArt({ p }: P) {
+  const wave = useTransform(p, [0.0, 0.25], [0, 1]);
+  const waveFade = useTransform(p, [0.55, 0.7], [1, 0.25]);
+  return (
+    <svg viewBox="0 0 480 360" className="h-full w-full" {...svg}>
+      <motion.g style={{ opacity: waveFade }}>
+        <motion.path d={WAVE} style={{ pathLength: wave }} />
+        <Appear p={p} at={0.05}>
+          <text x="30" y="22" stroke="none" fill="currentColor" className={label}>audio · 730 samples</text>
+        </Appear>
+      </motion.g>
+      {Array.from({ length: COLS }, (_, c) => (
+        <SpectroColumn key={c} p={p} c={c} />
+      ))}
+      <Appear p={p} at={0.32}>
+        <text x="30" y="132" stroke="none" fill="currentColor" className={label}>13 mfcc</text>
+      </Appear>
+      {CLUSTERS.map((k, i) => (
+        <Appear key={k.name} p={p} at={0.82 + i * 0.03}>
+          <circle cx={k.x} cy={k.y} r="34" strokeDasharray="3 5" />
+          <text x={k.x - 22} y={k.y + 52} stroke="none" fill="currentColor" className={label}>{k.name}</text>
+        </Appear>
+      ))}
+      {Array.from({ length: 30 }, (_, i) => (
+        <Frame key={i} p={p} i={i} />
+      ))}
+      <Appear p={p} at={0.9}>
+        <text x="300" y="200" stroke="none" fill="currentColor" className="font-headline text-[12px] font-bold">hybrid k-nn · 98.90%</text>
+      </Appear>
+    </svg>
+  );
+}
+
+function SpectroColumn({ p, c }: P & { c: number }) {
+  const opacity = useTransform(p, [0.28 + c * 0.012, 0.32 + c * 0.012, 0.62, 0.72], [0, 1, 1, 0.12]);
+  const w = 420 / COLS;
+  return (
+    <motion.g style={{ opacity }}>
+      {Array.from({ length: ROWS }, (_, r) => (
+        <rect
+          key={r}
+          x={30 + c * w + 1}
+          y={140 + r * 10}
+          width={w - 2}
+          height="8"
+          stroke="none"
+          fill="currentColor"
+          opacity={Math.round((0.08 + 0.8 * rand(c * ROWS + r) * (1 - r / (ROWS * 1.4))) * 1000) / 1000}
+        />
+      ))}
+    </motion.g>
+  );
+}
+
+function Frame({ p, i }: P & { i: number }) {
+  // each frame leaves its column of the spectrogram and joins its cluster
+  const k = CLUSTERS[i % 3];
+  const from = { x: 30 + ((i * 7) % COLS) * (420 / COLS) + 8, y: 140 + (i % ROWS) * 10 + 4 };
+  const to = { x: k.x + (rand(i + 99) - 0.5) * 44, y: k.y + (rand(i + 7) - 0.5) * 40 };
+  const x = useTransform(p, [0.62, 0.86], [from.x, to.x]);
+  const y = useTransform(p, [0.62, 0.86], [from.y, to.y]);
+  const opacity = useTransform(p, [0.6, 0.64], [0, 1]);
+  return <motion.circle r="3.2" fill="currentColor" stroke="none" style={{ cx: x, cy: y, opacity }} />;
+}
+
+/* ---------------------------------------------------------------- rocket */
+
+/** The hero's rocket, used for the launch and the landing. */
+export function Rocket({ flame = true }: { flame?: boolean }) {
+  return (
+    <svg viewBox="0 0 24 44" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" className="block w-full">
+      <path d="M12 2c4 4 5.5 9 5.5 15v8h-11v-8C6.5 11 8 6 12 2z" />
+      <circle cx="12" cy="13" r="2.2" />
+      <path d="M6.5 19l-3.5 5v4l3.5-3M17.5 19l3.5 5v4l-3.5-3" />
+      {flame && <path className="hero-flame" d="M9.5 29c0 3 1 6 2.5 10 1.5-4 2.5-7 2.5-10" />}
+    </svg>
+  );
+}

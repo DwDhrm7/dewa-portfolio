@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, type ComponentType } from "react";
-import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Download } from "lucide-react";
+import { useCallback, useEffect, useState } from "react";
+import { AnimatePresence, MotionConfig, motion, useMotionValueEvent, useTransform, useReducedMotion, type MotionValue } from "framer-motion";
+import { ArrowLeft, ArrowRight, Download, X } from "lucide-react";
 import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/translations";
-import { artifacts } from "@/data/artifacts";
+import type { Artifact } from "@/data/artifacts";
 import { TransitionLink } from "@/components/RealmTransition";
-import Pinned, { useIsDesktop } from "./Pinned";
-import { AgriArt, CoastherArt, IotIcon, NadiArt, SigmaArt, VisionIcon, WebIcon } from "./Illustrations";
+import Pinned from "./Pinned";
+import { IotIcon, Rocket, VisionIcon, WebIcon } from "./Illustrations";
+import Works, { CaseSheet, pad } from "./Works";
+import { Journey, Landing, Research, Toolkit } from "./Later";
 
 type Lang = "id" | "en";
 
@@ -18,41 +19,124 @@ const SCENES: { id: string; label: Record<Lang, string> }[] = [
   { id: "who", label: { id: "Siapa saya", en: "Who I am" } },
   { id: "focus", label: { id: "Fokus", en: "Focus" } },
   { id: "work", label: { id: "Karya", en: "Work" } },
+  { id: "research", label: { id: "Riset", en: "Research" } },
+  { id: "journey", label: { id: "Jejak", en: "Journey" } },
+  { id: "toolkit", label: { id: "Perkakas", en: "Toolkit" } },
+  { id: "contact", label: { id: "Pendaratan", en: "Landing" } },
 ];
 
-const PROJECTS: { id: string; Art: ComponentType<{ p: MotionValue<number> }> }[] = [
-  { id: "nadi", Art: NadiArt },
-  { id: "coasther", Art: CoastherArt },
-  { id: "sigma", Art: SigmaArt },
-  { id: "agrisense-mob", Art: AgriArt },
-];
+const jump = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
+/**
+ * The tech realm as one flight: no navbar, the reader only scrolls. Each scene holds the screen while its
+ * contents move with the scroll, from the launch in the hero to the landing at the contact form.
+ */
 export default function TechFlight() {
   const { language, toggleLanguage } = useLanguage();
   const lang = language as Lang;
   const t = translations[language];
+  const active = useActiveScene();
+  const [open, setOpen] = useState<Artifact | null>(null);
+  const close = useCallback(() => setOpen(null), []);
+  const [cv, setCv] = useState<"hidden" | "shown" | "dismissed">("hidden");
+
+  // Old links (/portfolio, /contact, ...) arrive with a scene in the hash. The browser jumps there before the
+  // fonts settle the page's height, so line up again once they have.
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!SCENES.some((s) => s.id === id)) return;
+    document.fonts.ready.then(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }));
+  }, []);
+
+  // the CV offer appears as the introduction finishes, and leaves once the reader is past the three focuses
+  useEffect(() => {
+    if (cv === "shown" && !["who", "focus"].includes(active)) setCv("hidden");
+  }, [active, cv]);
 
   return (
-    <main className="relative bg-[#f4f1ea] text-neutral-950 selection:bg-neutral-950 selection:text-[#f4f1ea]">
-      <Chrome lang={lang} gatewayLabel={t.gateway.loadingGateway} onLanguage={toggleLanguage} />
-      <Launch lang={lang} />
-      <Who label={t.about.introLabel} text={t.about.philosophyDescription} />
-      <Focus specialties={t.techPage.specialties} lang={lang} />
-      <Work lang={lang} />
-      <Coda lang={lang} />
-    </main>
+    <MotionConfig reducedMotion="user">
+      <main className="relative bg-[#f4f1ea] text-neutral-950 selection:bg-neutral-950 selection:text-[#f4f1ea]">
+        <Chrome lang={lang} active={active} gatewayLabel={t.gateway.loadingGateway} onLanguage={toggleLanguage} />
+        <Launch lang={lang} />
+        <Who label={t.about.introLabel} text={t.about.philosophyDescription} onEnd={() => setCv((c) => (c === "hidden" ? "shown" : c))} />
+        <Focus specialties={t.techPage.specialties} lang={lang} />
+        <Works lang={lang} onOpen={setOpen} />
+        <Research lang={lang} onOpen={setOpen} />
+        <Journey lang={lang} />
+        <Toolkit lang={lang} />
+        <Landing lang={lang} gatewayLabel={t.gateway.loadingGateway} />
+        <CvOffer lang={lang} shown={cv === "shown"} onClose={() => setCv("dismissed")} />
+        <CaseSheet a={open} lang={lang} onClose={close} />
+      </main>
+    </MotionConfig>
+  );
+}
+
+/* ---------------------------------------------------------------- cv offer */
+
+function CvOffer({ lang, shown, onClose }: { lang: Lang; shown: boolean; onClose: () => void }) {
+  const t = translations[lang];
+  const other: Lang = lang === "en" ? "id" : "en";
+  return (
+    <AnimatePresence>
+      {shown && (
+        <motion.aside
+          role="dialog"
+          aria-label={t.hero.downloadCV}
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 40 }}
+          transition={{ type: "tween", duration: 0.35, ease: [0.2, 0.7, 0.2, 1] }}
+          className="fixed inset-x-4 bottom-4 z-50 border border-neutral-950 bg-[#f4f1ea] p-5 shadow-[6px_6px_0_#0a0a0a] md:inset-x-auto md:bottom-8 md:right-24 md:w-[22rem]"
+        >
+          <button
+            onClick={onClose}
+            aria-label={lang === "en" ? "Close" : "Tutup"}
+            className="absolute right-1 top-1 inline-flex h-11 w-11 items-center justify-center text-neutral-500 hover:text-neutral-950"
+          >
+            <X size={16} />
+          </button>
+          <div className="flex gap-4">
+            <div className="w-6 shrink-0 pt-1">
+              <Rocket flame={false} />
+            </div>
+            <div>
+              <p className="font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">CV · PDF</p>
+              <p className="mt-2 pr-6 font-headline text-lg font-bold leading-snug tracking-[-0.02em]">
+                {lang === "en" ? "Want the whole flight log on one page?" : "Mau catatan penerbangannya dalam satu halaman?"}
+              </p>
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+                <a
+                  href={`/CV-dewa-dharma-${lang}.pdf`}
+                  download
+                  onClick={onClose}
+                  className="inline-flex h-11 items-center gap-2 bg-neutral-950 px-4 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea]"
+                >
+                  <Download size={14} /> {t.hero.downloadCV}
+                </a>
+                <a
+                  href={`/CV-dewa-dharma-${other}.pdf`}
+                  download
+                  onClick={onClose}
+                  className="inline-flex h-11 items-center font-headline text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500 underline-offset-4 hover:text-neutral-950 hover:underline"
+                >
+                  {other === "en" ? "English" : "Bahasa Indonesia"}
+                </a>
+              </div>
+            </div>
+          </div>
+        </motion.aside>
+      )}
+    </AnimatePresence>
   );
 }
 
 /* ---------------------------------------------------------------- chrome */
 
-function Chrome({ lang, gatewayLabel, onLanguage }: { lang: Lang; gatewayLabel: string; onLanguage: () => void }) {
-  const active = useActiveScene();
+function Chrome({ lang, active, gatewayLabel, onLanguage }: { lang: Lang; active: string; gatewayLabel: string; onLanguage: () => void }) {
   return (
     <>
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-[#f4f1ea]/90 px-5 py-2 backdrop-blur-sm md:bg-transparent md:px-10 md:py-6 md:backdrop-blur-none">
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 flex items-center justify-between bg-[#f4f1ea]/90 px-5 py-2 backdrop-blur-sm md:bg-transparent md:px-10 md:py-6 md:text-white md:mix-blend-difference md:backdrop-blur-none">
         <span className="pointer-events-auto font-headline text-sm font-extrabold tracking-[-0.02em]">Dewa Dharma</span>
         <div className="pointer-events-auto flex items-center gap-1 font-headline text-xs font-bold uppercase tracking-[0.14em]">
           <TransitionLink
@@ -60,14 +144,14 @@ function Chrome({ lang, gatewayLabel, onLanguage }: { lang: Lang; gatewayLabel: 
             to="gateway"
             title="Dewa Dharma"
             label={gatewayLabel}
-            className="inline-flex h-11 items-center gap-1.5 px-2 text-neutral-500 transition hover:text-neutral-950"
+            className="inline-flex h-11 items-center gap-1.5 px-2 text-neutral-500 transition hover:text-neutral-950 md:hover:text-white"
           >
             <ArrowLeft size={14} />
             {lang === "en" ? "Gateway" : "Gerbang"}
           </TransitionLink>
           <button
             onClick={onLanguage}
-            className="inline-flex h-11 min-w-11 items-center justify-center px-2 text-neutral-500 transition hover:text-neutral-950"
+            className="inline-flex h-11 min-w-11 items-center justify-center px-2 text-neutral-500 transition hover:text-neutral-950 md:hover:text-white"
             aria-label="Toggle language"
           >
             {lang.toUpperCase()}
@@ -77,7 +161,7 @@ function Chrome({ lang, gatewayLabel, onLanguage }: { lang: Lang; gatewayLabel: 
 
       <nav
         aria-label={lang === "en" ? "Scenes" : "Adegan"}
-        className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 md:block"
+        className="fixed right-6 top-1/2 z-40 hidden -translate-y-1/2 mix-blend-difference md:block"
       >
         <ol className="flex flex-col items-end gap-1">
           {SCENES.map((s, i) => {
@@ -85,20 +169,20 @@ function Chrome({ lang, gatewayLabel, onLanguage }: { lang: Lang; gatewayLabel: 
             return (
               <li key={s.id}>
                 <button
-                  onClick={() => document.getElementById(s.id)?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => jump(s.id)}
                   aria-current={on ? "step" : undefined}
                   className="group flex h-8 items-center gap-3"
                 >
                   <span
                     className={`hidden font-headline text-[11px] font-bold uppercase tracking-[0.16em] transition md:inline ${
-                      on ? "text-neutral-950" : "text-neutral-400"
+                      on ? "text-white" : "text-neutral-400"
                     } opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 ${""
                     }`}
                   >
                     {pad(i)} {s.label[lang]}
                   </span>
                   <span
-                    className={`block h-px transition-all ${on ? "w-8 bg-neutral-950" : "w-4 bg-neutral-400 group-hover:bg-neutral-700"}`}
+                    className={`block h-px transition-all ${on ? "w-8 bg-white" : "w-4 bg-neutral-500 group-hover:bg-neutral-300"}`}
                   />
                 </button>
               </li>
@@ -136,15 +220,14 @@ function useActiveScene() {
 
 function Launch({ lang }: { lang: Lang }) {
   const t = translations[lang];
-  const cv = lang === "en" ? "/CV-dewa-dharma-en.pdf" : "/CV-dewa-dharma-id.pdf";
   return (
     <Pinned id="launch" screens={2.2}>
-      {(p) => <LaunchScene p={p} t={t} cv={cv} />}
+      {(p) => <LaunchScene p={p} t={t} />}
     </Pinned>
   );
 }
 
-function LaunchScene({ p, t, cv }: { p: MotionValue<number>; t: (typeof translations)["en"]; cv: string }) {
+function LaunchScene({ p, t }: { p: MotionValue<number>; t: (typeof translations)["en"] }) {
   const left = useTransform(p, [0.15, 0.7], ["0vw", "-30vw"]);
   const right = useTransform(p, [0.15, 0.7], ["0vw", "30vw"]);
   const title = useTransform(p, [0.3, 0.7], [1, 0]);
@@ -164,12 +247,12 @@ function LaunchScene({ p, t, cv }: { p: MotionValue<number>; t: (typeof translat
       <motion.div style={{ opacity: quiet }} className="mt-8 max-w-xl">
         <p className="text-base leading-relaxed text-neutral-600 md:text-lg">{t.hero.tagline}</p>
         <div className="mt-6 flex flex-wrap gap-3 font-headline text-xs font-bold uppercase tracking-[0.14em]">
-          <a href={cv} download className="inline-flex h-11 items-center gap-2 bg-neutral-950 px-5 text-[#f4f1ea]">
-            <Download size={14} /> {t.hero.downloadCV}
-          </a>
-          <Link href="/contact" className="inline-flex h-11 items-center gap-2 border border-neutral-950 px-5">
-            {t.techPage.collaborate} <ArrowUpRight size={14} />
-          </Link>
+          <button onClick={() => jump("work")} className="inline-flex h-11 items-center gap-2 bg-neutral-950 px-5 uppercase text-[#f4f1ea]">
+            {t === translations.en ? "Selected works" : "Karya pilihan"} <ArrowRight size={14} />
+          </button>
+          <button onClick={() => jump("contact")} className="inline-flex h-11 items-center gap-2 border border-neutral-950 px-5 uppercase">
+            {t.techPage.collaborate} <ArrowRight size={14} />
+          </button>
         </div>
       </motion.div>
 
@@ -179,12 +262,7 @@ function LaunchScene({ p, t, cv }: { p: MotionValue<number>; t: (typeof translat
         style={{ y: rocketY }}
         className="pointer-events-none absolute bottom-[-6rem] right-[10vw] w-10 md:right-[7vw] md:w-14"
       >
-        <svg viewBox="0 0 24 44" fill="none" stroke="currentColor" strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 2c4 4 5.5 9 5.5 15v8h-11v-8C6.5 11 8 6 12 2z" />
-          <circle cx="12" cy="13" r="2.2" />
-          <path d="M6.5 19l-3.5 5v4l3.5-3M17.5 19l3.5 5v4l-3.5-3" />
-          <path className="hero-flame" d="M9.5 29c0 3 1 6 2.5 10 1.5-4 2.5-7 2.5-10" />
-        </svg>
+        <Rocket />
         <svg viewBox="0 0 2 400" className="mx-auto h-[60svh] w-[2px]" preserveAspectRatio="none">
           <motion.path d="M1 0 V400" stroke="currentColor" strokeWidth={2} strokeDasharray="2 6" style={{ pathLength: trail }} />
         </svg>
@@ -202,7 +280,7 @@ function LaunchScene({ p, t, cv }: { p: MotionValue<number>; t: (typeof translat
 
 /* ---------------------------------------------------------------- 01 who */
 
-function Who({ label, text }: { label: string; text: string }) {
+function Who({ label, text, onEnd }: { label: string; text: string; onEnd: () => void }) {
   const words = text.split(/\s+/);
   return (
     <Pinned id="who" screens={2.5}>
@@ -216,10 +294,20 @@ function Who({ label, text }: { label: string; text: string }) {
               </Word>
             ))}
           </p>
+          <EndOf p={p} at={0.9} onEnd={onEnd} />
         </div>
       )}
     </Pinned>
   );
+}
+
+/** Calls `onEnd` once the scene's progress passes `at`. */
+function EndOf({ p, at, onEnd }: { p: MotionValue<number>; at: number; onEnd: () => void }) {
+  const reduce = useReducedMotion();
+  useMotionValueEvent(p, "change", (v) => {
+    if (!reduce && v >= at) onEnd();
+  });
+  return null;
 }
 
 function Word({ p, from, to, children }: { p: MotionValue<number>; from: number; to: number; children: string }) {
@@ -308,138 +396,3 @@ function useFirst(opacity: MotionValue<number>, p: MotionValue<number>) {
   return useTransform([opacity, p] as MotionValue<number>[], ([o, v]: number[]) => (v < 0.1 ? 1 : o));
 }
 
-/* ---------------------------------------------------------------- 03 work */
-
-function Work({ lang }: { lang: Lang }) {
-  const desktop = useIsDesktop();
-  const reduce = useReducedMotion();
-  const items = PROJECTS.map(({ id, Art }) => ({ a: artifacts.find((x) => x.id === id)!, Art }));
-
-  if (!desktop || reduce)
-    return (
-      <section id="work" data-scene className="px-6 py-24 md:px-14 lg:px-20">
-        <WorkHeading lang={lang} />
-        <div className="mt-12 grid gap-24">
-          {items.map(({ a, Art }, i) => (
-            <StackedPanel key={a.id} a={a} Art={Art} i={i} lang={lang} />
-          ))}
-        </div>
-      </section>
-    );
-
-  return (
-    <Pinned id="work" screens={PROJECTS.length + 1}>
-      {(p) => <Track p={p} items={items} lang={lang} />}
-    </Pinned>
-  );
-}
-
-function WorkHeading({ lang }: { lang: Lang }) {
-  return (
-    <p className="font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">
-      03 · {lang === "en" ? "Selected work" : "Karya pilihan"}
-    </p>
-  );
-}
-
-type Item = { a: (typeof artifacts)[number]; Art: ComponentType<{ p: MotionValue<number> }> };
-
-function Track({ p, items, lang }: { p: MotionValue<number>; items: Item[]; lang: Lang }) {
-  const span = items.length - 1;
-  const x = useTransform(p, [0.05, 0.95], ["0vw", `-${span * 100}vw`]);
-  return (
-    <div className="relative h-full">
-      <div className="absolute left-14 top-24 z-10 lg:left-20">
-        <WorkHeading lang={lang} />
-      </div>
-      <motion.div style={{ x }} className="flex h-full">
-        {items.map((it, i) => (
-          <TrackPanel key={it.a.id} {...it} i={i} p={p} n={items.length} lang={lang} />
-        ))}
-      </motion.div>
-    </div>
-  );
-}
-
-function TrackPanel({ a, Art, i, p, n, lang }: Item & { i: number; p: MotionValue<number>; n: number; lang: Lang }) {
-  // the panel draws while it slides in and holds the centre
-  const at = 0.05 + (0.9 * i) / (n - 1);
-  const local = useTransform(p, [at - 0.9 / (n - 1) + 0.05, at + 0.08], [0, 1]);
-  const opening = useTransform(p, [0, 0.12], [0.2, 1]);
-  return (
-    <div className="grid h-full w-screen shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] items-center gap-12 px-14 pt-16 lg:px-20">
-      <PanelText a={a} i={i} n={n} lang={lang} />
-      <div className="aspect-[4/3] w-full max-w-[40rem]">
-        <Art p={i === 0 ? opening : local} />
-      </div>
-    </div>
-  );
-}
-
-function StackedPanel({ a, Art, i, lang }: Item & { i: number; lang: Lang }) {
-  const ref = useRef<HTMLElement>(null);
-  const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 85%", "center 45%"] });
-  const done = useTransform(scrollYProgress, () => 1);
-  return (
-    <article ref={ref} className="grid gap-8 md:grid-cols-2 md:items-center">
-      <div className="aspect-[4/3] w-full">
-        <Art p={reduce ? done : scrollYProgress} />
-      </div>
-      <PanelText a={a} i={i} n={PROJECTS.length} lang={lang} />
-    </article>
-  );
-}
-
-function PanelText({ a, i, n, lang }: { a: (typeof artifacts)[number]; i: number; n: number; lang: Lang }) {
-  const [name, ...rest] = a.title[lang].split(/:\s|\s\(/);
-  const subtitle = rest.join(" ").replace(/\)$/, "");
-  return (
-    <div>
-      <p className="font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">
-        {pad(i + 1)} / {pad(n)} · {a.role[lang]}
-      </p>
-      <h3 className="mt-4 font-headline text-5xl font-extrabold leading-[0.9] tracking-[-0.06em] md:text-7xl">{name}</h3>
-      {subtitle && <p className="mt-2 font-headline text-lg font-bold tracking-[-0.02em] text-neutral-500">{subtitle}</p>}
-      <p className="mt-6 line-clamp-5 max-w-xl text-[15px] leading-relaxed text-neutral-600 md:text-base">{a.description[lang]}</p>
-      {a.techStack && (
-        <ul className="mt-6 flex max-w-xl flex-wrap gap-2">
-          {a.techStack.slice(0, 6).map((s) => (
-            <li key={s} className="border border-neutral-300 px-2.5 py-1 font-headline text-[11px] font-bold uppercase tracking-[0.1em] text-neutral-600">
-              {s}
-            </li>
-          ))}
-        </ul>
-      )}
-      <Link
-        href={`/portfolio#${a.id}`}
-        className="mt-6 inline-flex h-11 items-center gap-2 font-headline text-xs font-bold uppercase tracking-[0.14em] underline-offset-4 hover:underline"
-      >
-        {lang === "en" ? "Read the case" : "Baca kasusnya"} <ArrowRight size={14} />
-      </Link>
-    </div>
-  );
-}
-
-/* ---------------------------------------------------------------- coda */
-
-function Coda({ lang }: { lang: Lang }) {
-  return (
-    <section className="flex min-h-[70svh] flex-col justify-center border-t border-neutral-300 px-6 md:px-14 lg:px-20">
-      <p className="font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">
-        {lang === "en" ? "Prototype · scenes 04–07 still to come" : "Prototipe · adegan 04–07 menyusul"}
-      </p>
-      <p className="mt-6 max-w-3xl font-headline text-3xl font-extrabold leading-[1.05] tracking-[-0.04em] md:text-5xl">
-        {lang === "en"
-          ? "Stack, the rest of the work, and a way to reach me land here next."
-          : "Stack, karya lainnya, dan cara menghubungi saya akan mendarat di sini."}
-      </p>
-      <Link
-        href="/tech"
-        className="mt-8 inline-flex h-11 w-fit items-center gap-2 border border-neutral-950 px-5 font-headline text-xs font-bold uppercase tracking-[0.14em]"
-      >
-        {lang === "en" ? "Current tech page" : "Halaman tech sekarang"} <ArrowRight size={14} />
-      </Link>
-    </section>
-  );
-}
