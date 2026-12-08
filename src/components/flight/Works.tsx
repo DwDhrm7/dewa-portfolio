@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, type ComponentType } from "react";
-import { AnimatePresence, motion, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
+import { AnimatePresence, motion, useMotionTemplate, useReducedMotion, useTransform, type MotionValue } from "framer-motion";
 import { ArrowRight, ArrowUpRight, X } from "lucide-react";
 import { artifacts, type Artifact } from "@/data/artifacts";
 import { translations } from "@/translations";
@@ -39,7 +39,7 @@ export default function Works({ lang, onOpen }: { lang: Lang; onOpen: (a: Artifa
       {(p) =>
         reduce ? (
           <div className="px-6 py-24 md:px-14 lg:px-20">
-            <TitlePage lang={lang} n={items.length} still />
+            <TitlePage lang={lang} still />
             <div className="mt-16 grid gap-24">
               {items.map(({ a, Art }, i) => (
                 <Panel key={a.id} a={a} Art={Art} i={i} n={items.length} p={p} lang={lang} onOpen={onOpen} still />
@@ -60,9 +60,10 @@ function Track({ p, items, lang, onOpen }: { p: MotionValue<number>; items: { a:
   const bar = useTransform(p, [0.04, 0.96], [0, 1]);
   return (
     <div className="relative h-full">
-      <motion.div style={{ x }} className="flex h-full">
+      {useCentered() && <Drift p={p} pages={pages} />}
+      <motion.div style={{ x }} className="relative flex h-full">
         <div className="h-full w-screen shrink-0">
-          <TitlePage lang={lang} n={items.length} />
+          <TitlePage lang={lang} />
         </div>
         {items.map((it, i) => {
           // a page is drawn while it slides in, from a quarter screen before it arrives
@@ -81,12 +82,44 @@ function Track({ p, items, lang, onOpen }: { p: MotionValue<number>; items: { a:
   );
 }
 
+/**
+ * A burgundy light behind the gallery. It rests in a different corner on every page and slides to the
+ * next one as the reader turns the page, so the colour travels with the work from the title to the last project.
+ */
+const SPOTS: [number, number][] = [
+  [82, 22], // title
+  [18, 78], // nadi
+  [80, 80], // coasther
+  [22, 20], // sigma
+  [62, 48], // agrisense
+];
+function Drift({ p, pages }: { p: MotionValue<number>; pages: number }) {
+  // each page sits still for a moment around its centre, the light moves while the page slides
+  const stops: number[] = [];
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let k = 0; k <= pages; k++) {
+    const at = 0.04 + (0.92 * k) / pages;
+    const [sx, sy] = SPOTS[k % SPOTS.length];
+    for (const t of [at - 0.04, at + 0.04]) {
+      if (t < 0 || t > 1 || (stops.length && t <= stops[stops.length - 1])) continue;
+      stops.push(t);
+      xs.push(sx);
+      ys.push(sy);
+    }
+  }
+  const gx = useTransform(p, stops, xs);
+  const gy = useTransform(p, stops, ys);
+  const glow = useMotionTemplate`radial-gradient(55% 65% at ${gx}% ${gy}%, rgba(122, 8, 36, 0.55), rgba(50, 0, 12, 0.25) 45%, transparent 75%)`;
+  return <motion.div aria-hidden style={{ background: glow }} className="pointer-events-none absolute inset-0" />;
+}
+
 function PanelSlot({ p, from, to, children }: { p: MotionValue<number>; from: number; to: number; children: (local: MotionValue<number>) => React.ReactNode }) {
   const local = useTransform(p, [from, to], [0, 1]);
   return <div className="h-full w-screen shrink-0">{children(local)}</div>;
 }
 
-function TitlePage({ lang, n, still }: { lang: Lang; n: number; still?: boolean }) {
+function TitlePage({ lang, still }: { lang: Lang; still?: boolean }) {
   const t = translations[lang];
   const c = useCentered();
   return (
@@ -96,7 +129,6 @@ function TitlePage({ lang, n, still }: { lang: Lang; n: number; still?: boolean 
         Selected
         <br />
         <span className="text-[var(--fs)]">Works</span>
-        <span className="ml-3 inline-block -translate-y-[0.9em] align-baseline font-headline text-[5vw] tracking-normal text-neutral-950 md:text-[2.2vw]">({pad(n)})</span>
       </h2>
       <p className={`mt-8 max-w-md text-base leading-relaxed text-neutral-600 md:text-lg ${c ? "mx-auto" : ""}`}>{t.portfolio.intro}</p>
       {!still && (
