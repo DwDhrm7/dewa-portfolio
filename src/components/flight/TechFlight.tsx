@@ -79,7 +79,6 @@ export default function TechFlight({ look = "live" }: { look?: FlightLook }) {
 
 function CvOffer({ lang, shown, onClose }: { lang: Lang; shown: boolean; onClose: () => void }) {
   const t = translations[lang];
-  const other: Lang = lang === "en" ? "id" : "en";
   return (
     <AnimatePresence>
       {shown && (
@@ -108,7 +107,7 @@ function CvOffer({ lang, shown, onClose }: { lang: Lang; shown: boolean; onClose
               <p className="mt-2 pr-6 font-headline text-lg font-bold leading-snug tracking-[-0.02em]">
                 {lang === "en" ? "Want the whole flight log on one page?" : "Mau lihat semuanya dalam satu halaman?"}
               </p>
-              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
+              <div className="mt-4">
                 <a
                   href={`/CV-dewa-dharma-${lang}.pdf`}
                   download
@@ -116,14 +115,6 @@ function CvOffer({ lang, shown, onClose }: { lang: Lang; shown: boolean; onClose
                   className="inline-flex h-11 items-center gap-2 bg-[var(--fa)] px-4 font-headline text-xs font-bold uppercase tracking-[0.14em] text-[#f4f1ea]"
                 >
                   <Download size={14} /> {t.hero.downloadCV}
-                </a>
-                <a
-                  href={`/CV-dewa-dharma-${other}.pdf`}
-                  download
-                  onClick={onClose}
-                  className="inline-flex h-11 items-center font-headline text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500 underline-offset-4 hover:text-neutral-950 hover:underline"
-                >
-                  {other === "en" ? "English" : "Bahasa Indonesia"}
                 </a>
               </div>
             </div>
