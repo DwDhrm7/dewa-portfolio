@@ -7,7 +7,7 @@ import { useLanguage } from "@/contexts/LanguageContext";
 import { translations } from "@/translations";
 import type { Artifact } from "@/data/artifacts";
 import { TransitionLink } from "@/components/RealmTransition";
-import Pinned from "./Pinned";
+import Pinned, { useIsDesktop } from "./Pinned";
 import { IotIcon, Rocket, VisionIcon, WebIcon } from "./Illustrations";
 import Works, { CaseSheet, pad } from "./Works";
 import { FlightStyle, PALETTE, isDark, toneOf, useCentered, type FlightLook } from "./style";
@@ -49,15 +49,17 @@ export default function TechFlight({ look = "center" }: { look?: FlightLook }) {
     document.fonts.ready.then(() => document.getElementById(id)?.scrollIntoView({ behavior: "instant" }));
   }, []);
 
-  // the CV offer appears as the introduction finishes, and leaves once the reader is past the three focuses
+  // the CV offer appears as the introduction finishes, and leaves once the reader is past the three focuses;
+  // on phones it would cover their text, so it leaves with the introduction
+  const desktop = useIsDesktop();
   useEffect(() => {
-    if (cv === "shown" && !["who", "focus"].includes(active)) setCv("hidden");
-  }, [active, cv]);
+    if (cv === "shown" && !(desktop ? ["who", "focus"] : ["who"]).includes(active)) setCv("hidden");
+  }, [active, cv, desktop]);
 
   return (
     <FlightStyle.Provider value={look}>
     <MotionConfig reducedMotion="user">
-      <main style={PALETTE[look]} className="relative bg-[#f4f1ea] text-neutral-950 selection:bg-[var(--fa)] selection:text-[#f4f1ea]">
+      <main data-flight style={PALETTE[look]} className="relative bg-[#f4f1ea] text-neutral-950 selection:bg-[var(--fa)] selection:text-[#f4f1ea]">
         <Chrome look={look} lang={lang} active={active} gatewayLabel={t.gateway.loadingGateway} onLanguage={toggleLanguage} />
         <Launch lang={lang} />
         <Who label={t.about.introLabel} text={t.about.philosophyDescription} onEnd={() => setCv((c) => (c === "hidden" ? "shown" : c))} />
@@ -222,7 +224,7 @@ function useActiveScene() {
 function Launch({ lang }: { lang: Lang }) {
   const t = translations[lang];
   return (
-    <Pinned id="launch" screens={2.2}>
+    <Pinned id="launch" screens={2.2} beats={[0]}>
       {(p) => <LaunchScene p={p} t={t} />}
     </Pinned>
   );
@@ -265,7 +267,7 @@ function LaunchScene({ p, t }: { p: MotionValue<number>; t: (typeof translations
         className="pointer-events-none absolute bottom-[-6rem] right-[10vw] w-10 md:right-[7vw] md:w-14"
       >
         <Rocket />
-        <svg viewBox="0 0 2 400" className="mx-auto h-[60svh] w-[2px]" preserveAspectRatio="none">
+        <svg viewBox="0 0 2 400" className="mx-auto h-[26svh] w-[2px] md:h-[60svh]" preserveAspectRatio="none">
           <motion.path d="M1 0 V400" stroke="currentColor" strokeWidth={2} strokeDasharray="2 6" style={{ pathLength: trail }} />
         </svg>
       </motion.div>
@@ -310,7 +312,7 @@ function Who({ label, text, onEnd }: { label: string; text: string; onEnd: () =>
   const words = text.split(/\s+/);
   const c = useCentered();
   return (
-    <Pinned id="who" screens={2.5}>
+    <Pinned id="who" screens={2.5} beats={[0.3, 1]}>
       {(p) => (
         <div className={`flex h-full flex-col justify-center px-6 md:px-14 lg:px-20 ${c ? "items-center text-center" : ""}`}>
           <p className="mb-8 font-headline text-[11px] font-bold uppercase tracking-[0.2em] text-neutral-500">01 · {label}</p>
@@ -353,7 +355,7 @@ const ICONS = [VisionIcon, IotIcon, WebIcon];
 function Focus({ specialties, lang }: { specialties: { title: string; body: string }[]; lang: Lang }) {
   const reduce = useReducedMotion();
   return (
-    <Pinned id="focus" screens={3.5}>
+    <Pinned id="focus" screens={3.5} beats={[0.25, 0.6, 1]}>
       {(p) =>
         reduce ? (
           <div className="grid gap-16 px-6 py-24 md:px-14 lg:px-20">

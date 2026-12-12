@@ -20,10 +20,10 @@ type T = (typeof translations)["en"];
 export function Research({ lang, onOpen }: { lang: Lang; onOpen: (a: Artifact) => void }) {
   const studies = ["dangdut-research", "mfcc-research"].map((id) => artifacts.find((a) => a.id === id)!);
   return (
-    <Pinned id="research" screens={3}>
+    <Pinned id="research" screens={3} beats={[0.5, 1]}>
       {(p) => (
-        <div className="grid h-full content-center gap-6 px-6 pt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:px-14 md:pr-24 lg:px-20 lg:pr-28">
-          <div className="mx-auto aspect-[4/3] w-full max-h-[34svh] max-w-[40rem] md:order-2 md:max-h-none">
+        <div className="grid h-full content-center gap-4 px-6 pt-14 md:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] md:items-center md:gap-12 md:px-14 md:pr-24 lg:px-20 lg:pr-28">
+          <div className="mx-auto aspect-[4/3] w-full max-h-[26svh] max-w-[40rem] md:order-2 md:max-h-none">
             <ResearchArt p={p} />
           </div>
           <div className="md:order-1">
@@ -31,7 +31,7 @@ export function Research({ lang, onOpen }: { lang: Lang; onOpen: (a: Artifact) =
             <h2 className="mt-4 font-headline text-3xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-6xl">
               {lang === "en" ? "Teaching a machine to hear dangdut." : "Mengajari mesin mendengar dangdut."}
             </h2>
-            <ol className="mt-6 grid gap-4 md:mt-8 md:gap-6">
+            <ol className="mt-4 grid gap-3 md:mt-8 md:gap-6">
               {studies.map((a, i) => (
                 <Study key={a.id} a={a} i={i} p={p} lang={lang} onOpen={onOpen} />
               ))}
@@ -85,7 +85,7 @@ export function Journey({ lang }: { lang: Lang }) {
   // the line runs down the middle when centered, beside the dates otherwise
   const line = c ? "left-[5px] md:left-1/2" : "left-[5px] md:left-[calc(9rem+5px)]";
   return (
-    <section id="journey" data-scene {...useTone("journey")} className={`px-6 py-28 md:px-14 md:py-40 lg:px-20 ${c ? "md:text-center" : ""}`}>
+    <section id="journey" data-scene data-snap {...useTone("journey")} className={`px-6 py-28 md:px-14 md:py-40 lg:px-20 ${c ? "md:text-center" : ""}`}>
       <p className={eyebrow}>05 · {lang === "en" ? "Journey" : "Jejak"}</p>
       <h2 className={`mt-4 max-w-4xl font-headline ${c ? "md:mx-auto" : ""} text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-7xl`}>
         {lang === "en" ? "The flight path so far." : "Perjalanan sejauh ini."}
@@ -158,7 +158,7 @@ export function Toolkit({ lang }: { lang: Lang }) {
   const half = Math.ceil(skills.length / 2);
   const c = useCentered();
   return (
-    <section ref={ref} id="toolkit" data-scene {...useTone("toolkit")} className="overflow-hidden bg-[var(--fa)] py-28 text-[#f4f1ea] md:py-40">
+    <section ref={ref} id="toolkit" data-scene data-snap {...useTone("toolkit")} className="overflow-hidden bg-[var(--fa)] py-28 text-[#f4f1ea] md:py-40">
       <div className={`px-6 md:px-14 lg:px-20 ${c ? "text-center" : ""}`}>
         <p className={`${eyebrow} text-[#f4f1ea]/60`}>06 · {lang === "en" ? "Toolkit" : "Perkakas"}</p>
         <h2 className="mt-4 font-headline text-4xl font-extrabold leading-[0.95] tracking-[-0.05em] md:text-7xl">{r.technicalSkillsTitle}</h2>
@@ -212,7 +212,7 @@ export function Landing({ lang, gatewayLabel }: { lang: Lang; gatewayLabel: stri
   const t = translations[lang];
   return (
     <section id="contact" data-scene {...useTone("contact")}>
-      <Pinned id="touchdown" screens={1.8}>
+      <Pinned id="touchdown" screens={1.8} beats={[1]}>
         {(p) => <Touchdown p={p} t={t} lang={lang} />}
       </Pinned>
       <Contact t={t} lang={lang} gatewayLabel={gatewayLabel} />
@@ -285,7 +285,7 @@ function Contact({ t, lang, gatewayLabel }: { t: T; lang: Lang; gatewayLabel: st
   const busy = state === "sending";
 
   return (
-    <div className="px-6 pb-16 pt-8 md:px-14 md:pb-24 lg:px-20">
+    <div data-snap className="px-6 pb-16 pt-24 md:px-14 md:pt-8 md:pb-24 lg:px-20">
       <div className="grid gap-16 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] md:gap-20">
         <form onSubmit={submit} className="grid gap-6">
           <h3 className={eyebrow}>{c.formTitle}</h3>

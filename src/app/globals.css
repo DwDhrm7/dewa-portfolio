@@ -47,7 +47,8 @@ body {
   color: var(--foreground);
   background: var(--background);
   font-family: var(--font-body), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  overflow-x: hidden;
+  /* clip, not hidden: hidden turns the body into a scroll box whenever html locks its scroll, which unpins sticky scenes */
+  overflow-x: clip;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -233,3 +234,10 @@ section[data-tone="burgundy"] { background-color: #32000c; }
 /* the toolkit was always dark: its paper text stays paper when it sits on cloth */
 section#toolkit[data-dark] { color: #f4f1ea; }
 section#toolkit[data-dark] .text-\[\#f4f1ea\] { color: #f4f1ea; }
+
+/* On phones every beat of a scene is a stop: one swipe moves one beat, however hard the flick. Sections taller
+   than the screen (the journey, the toolkit, the form) still scroll freely inside. */
+@media (max-width: 767px) and (pointer: coarse) and (prefers-reduced-motion: no-preference) {
+  html:has([data-flight]) { scroll-snap-type: y mandatory; }
+  [data-flight] [data-snap] { scroll-snap-align: start; scroll-snap-stop: always; }
+}

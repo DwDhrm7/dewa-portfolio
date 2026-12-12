@@ -27,6 +27,9 @@ const splitTitle = (title: string) => {
   return { name, subtitle: rest.join(" ").replace(/\)$/, "") };
 };
 
+/** The scene progress at which page k (0 is the title page) fills the screen. */
+const pageAt = (k: number, pages: number) => 0.04 + (0.92 * k) / pages;
+
 /**
  * 03 · Selected works: one page of its own that the reader scrolls through sideways, on every screen.
  * It opens on a title page, then one project per screen, each drawing itself as it slides in.
@@ -35,7 +38,7 @@ export default function Works({ lang, onOpen }: { lang: Lang; onOpen: (a: Artifa
   const reduce = useReducedMotion();
   const items = PROJECTS.map(({ id, Art }) => ({ a: artifacts.find((x) => x.id === id)!, Art }));
   return (
-    <Pinned id="work" screens={items.length + 1.5}>
+    <Pinned id="work" screens={items.length + 1.5} beats={[0, ...items].map((_, k) => pageAt(k, items.length))}>
       {(p) =>
         reduce ? (
           <div className="px-6 py-24 md:px-14 lg:px-20">
@@ -67,7 +70,7 @@ function Track({ p, items, lang, onOpen }: { p: MotionValue<number>; items: { a:
         </div>
         {items.map((it, i) => {
           // a page is drawn while it slides in, from a quarter screen before it arrives
-          const at = 0.04 + (0.92 * (i + 1)) / pages;
+          const at = pageAt(i + 1, pages);
           return (
             <PanelSlot key={it.a.id} p={p} from={at - 0.92 / pages + 0.04} to={at}>
               {(local) => <Panel {...it} i={i} n={items.length} p={local} lang={lang} onOpen={onOpen} />}
@@ -99,7 +102,7 @@ function Drift({ p, pages }: { p: MotionValue<number>; pages: number }) {
   const xs: number[] = [];
   const ys: number[] = [];
   for (let k = 0; k <= pages; k++) {
-    const at = 0.04 + (0.92 * k) / pages;
+    const at = pageAt(k, pages);
     const [sx, sy] = SPOTS[k % SPOTS.length];
     for (const t of [at - 0.04, at + 0.04]) {
       if (t < 0 || t > 1 || (stops.length && t <= stops[stops.length - 1])) continue;
